@@ -1,7 +1,7 @@
 {
-  "source": "The Nightly electorate results (initial snapshot)",
-  "source_url": "https://thenightly.com.au/politics/vic-election-2026/electorates",
-  "data_date": "2026-11-29",
-  "fetched_at": null,
-  "note": "Original retrieval time not recorded; rounded provisional shares."
+  "source": "Victorian Electoral Commission",
+  "source_url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page",
+  "fetched_at": "2026-11-29T01:08:08.846842+00:00",
+  "districts": 88,
+  "formal_votes": 2700329
 }
