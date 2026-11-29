@@ -39,9 +39,10 @@ jobs:
           fi
       - run: python src/fetch_results.py
       - run: python src/render_maps.py
+      - run: python src/build_site.py
       - name: Publish validated outputs together
         run: |
-          git add data/latest_results.csv data/metadata.json data/history maps
+          git add data/latest_results.csv data/metadata.json data/history maps index.html
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh VEC election results'
             git push origin HEAD:main

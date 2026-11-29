@@ -1,5 +1,8 @@
 name: Deploy Pages
 on:
+  push:
+    branches: [main]
+    paths: [index.html, src/build_site.py, .github/workflows/deploy-pages.yml]
   workflow_run:
     workflows: ['Refresh results', 'Refresh map']
     types: [completed]
@@ -13,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -24,6 +27,7 @@ jobs:
           ref: main
       - uses: actions/configure-pages@v5
       - run: |
+          python3 src/build_site.py
           mkdir -p _site/data
           cp index.html _site/
           cp -r maps _site/
