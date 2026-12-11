@@ -37,7 +37,13 @@ def parse_district(page,name,url):
         raise ValueError(f'{name}: wrong page')
     match=re.search(r'Formal votes\s*:\s*([\d,]+)',text,re.I)
     updated=re.search(r'Last updated:\s*((?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+\d{1,2}\s+\w+\s+\d{4}\s+\d{2}:\d{2}:\d{2})',text,re.I)
-    if not match or not updated: raise ValueError(f'{name}: formal count or update timestamp missing')
+    if not match: raise ValueError(f'{name}: formal count missing')
+    # The VEC omits the district update timestamp from its declared-results template.
+    # Never substitute the fetch time, or relax the requirement for provisional results.
+    declared=any(h.get_text(' ',strip=True).casefold()=='elected member'
+                 for h in page.select('.election-results-list-view h2'))
+    if not updated and (not declared or re.search(r'\bLast updated\s*:',text,re.I)):
+        raise ValueError(f'{name}: update timestamp missing or invalid')
     formal=integer(match[1]); counts=dict.fromkeys(PARTIES,0); candidates=set(); found=False
     for table in page.select('table'):
         headers=' '.join(th.get_text(' ',strip=True).lower() for th in table.select('th'))
@@ -52,7 +58,7 @@ def parse_district(page,name,url):
             if not formal or abs(100*n/formal-pct)>.011: raise ValueError(f'{name}: inconsistent candidate percentage')
             counts[GROUPS.get(cells[1].casefold(),'other')]+=n
     if not found or len(candidates)<2 or formal<=0 or sum(counts.values())!=formal: raise ValueError(f'{name}: incomplete primary count ({sum(counts.values())}/{formal})')
-    return {'district':name,**{p:100*counts[p]/formal for p in PARTIES},'formal_votes':formal,**{p+'_votes':counts[p] for p in PARTIES},'vec_updated':updated[1],'source_url':url}
+    return {'district':name,**{p:100*counts[p]/formal for p in PARTIES},'formal_votes':formal,**{p+'_votes':counts[p] for p in PARTIES},'vec_updated':updated[1] if updated else '','source_url':url}
 
 def main():
     g=gpd.read_file(ROOT/'data/hex_layout.geojson'); validate_layout(g)
